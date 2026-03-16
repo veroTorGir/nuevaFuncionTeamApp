@@ -1,0 +1,12 @@
+__pycache__
+db.sqlite3
+.env
+.vscode
+nginx/logs
+
+# Credential directory
+## Spread sheet service account key
+credentials/teamapp-spread-sheets.json
+
+# Virtual environment directory
+env

@@ -1,0 +1,101 @@
+{% load static %}
+<v-container>
+  <v-row>
+    <v-col cols="12" md="4" sm="4">
+      <v-card
+        variant="elevated"
+        class="mx-auto"
+        color="black"
+        max-width="344"
+        :subtitle="'Pedidos hasta las ' + accumulatedValues[0].limitHour"
+        title="Desayunos"
+      >
+        <v-card-text>
+          <div class="text-h5 mb-1">
+            Normales: [[ accumulatedValues[0].total ]]
+          </div>
+          <div class="text-h5 my-1">
+            Vegetarianos: [[ accumulatedValues[0].totalVegan ]]
+          </div>
+        </v-card-text>
+        <template v-slot:actions>
+          <v-btn 
+          @click="foodCaller('breakfast')" 
+          text="Notificar" 
+          prepend-icon="mdi-bell"
+          variant="outlined"
+          >
+            <template v-slot:prepend>
+              <v-icon color="success"></v-icon>
+            </template>
+            Ya está listo
+          </v-btn>
+        </template>
+      </v-card>
+    </v-col>
+    <v-col cols="12" md="4" sm="4">
+      <v-card
+        variant="elevated"
+        color="black"
+        class="mx-auto"
+        max-width="344"
+        :subtitle="'Pedidos hasta las ' + accumulatedValues[1].limitHour"
+        title="Almuerzos"
+      >
+        <v-card-text>
+          <div class="text-h5 mb-1">
+            Normales: [[ accumulatedValues[1].total ]]
+          </div>
+          <div class="text-h5 my-1">
+            Vegetarianos: [[ accumulatedValues[1].totalVegan ]]
+          </div>
+        </v-card-text>
+        <template v-slot:actions>
+          <v-btn 
+          @click="foodCaller('lunch')" 
+          text="Notificar"
+          prepend-icon="mdi-bell"
+          variant="outlined"
+          >
+          <template v-slot:prepend>
+            <v-icon color="success"></v-icon>
+          </template>
+          Ya está listo
+        </v-btn>
+        </template>
+      </v-card>
+    </v-col>
+    <v-col cols="12" md="4" sm="4">
+      <v-card
+        variant="elevated"
+        color="black"
+        class="mx-auto"
+        max-width="344"
+        :subtitle="'Pedidos hasta las ' + accumulatedValues[2].limitHour"
+        title="Cenas"
+      >
+        <v-card-text>
+          <div class="text-h5 mb-1">
+            Normales: [[ accumulatedValues[2].total ]]
+          </div>
+          <div class="text-h5 my-1">
+            Vegetarianos: [[ accumulatedValues[2].totalVegan ]]
+          </div>
+        </v-card-text>
+        <template v-slot:actions>
+          <v-btn 
+          @click="foodCaller('dinner')" 
+          text="Notificar"
+          prepend-icon="mdi-bell"
+          variant="outlined"
+          >
+          <template v-slot:prepend>
+            <v-icon color="success"></v-icon>
+          </template>
+          Ya está listo
+        </v-btn>
+        </template>
+      </v-card>
+    </v-col>
+  </v-row>
+</v-container>

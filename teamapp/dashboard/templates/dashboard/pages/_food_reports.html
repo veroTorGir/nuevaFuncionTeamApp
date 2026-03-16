@@ -1,0 +1,171 @@
+{% load static %}
+<v-card class="mb-4">
+    <v-card-title>
+        Generar Reporte de Comidas
+    </v-card-title>
+    <v-card-text>
+        <v-row>
+            <v-col cols="12" md="3">
+                <v-text-field
+                    v-model="reportDateFrom"
+                    label="Fecha Inicial"
+                    type="date"
+                    variant="outlined"
+                    hide-details
+                ></v-text-field>
+            </v-col>
+            <v-col cols="12" md="3">
+                <v-text-field
+                    v-model="reportDateTo"
+                    label="Fecha Final"
+                    type="date"
+                    variant="outlined"
+                    hide-details
+                ></v-text-field>
+            </v-col>
+            <v-col cols="12" md="2">
+                <v-select
+                    v-model="selectedCompany"
+                    :items="[{id: null, name: 'Todas las empresas'}, ...companies]"
+                    item-title="name"
+                    item-value="id"
+                    label="Empresa"
+                    variant="outlined"
+                    hide-details
+                ></v-select>
+            </v-col>
+            <v-col cols="12" md="2">
+                <v-select
+                    v-model="reportType"
+                    :items="reportTypes"
+                    item-title="text"
+                    item-value="value"
+                    label="Lugar de entrega"
+                    variant="outlined"
+                    hide-details
+                ></v-select>
+            </v-col>
+            <v-col cols="12" md="2">
+                <v-btn
+                    color="black"
+                    @click="generateFoodReport"
+                    :loading="isGeneratingReport"
+                    :disabled="!reportDateFrom || !reportDateTo"
+                    block
+                    height="56"
+                >
+                    <v-icon class="mr-2">mdi-file-document</v-icon>
+                    Generar Reporte
+                </v-btn>
+            </v-col>
+            <v-col v-if="reportType === 'gsheet'" cols="12">
+                <v-text-field
+                    v-model="spreadSheetUrl"
+                    label="URL de Google Spreadsheet"
+                    variant="outlined"
+                    hide-details
+                    placeholder="https://docs.google.com/spreadsheets/d/..."
+                ></v-text-field>
+                <div class="mt-2 text-caption text-grey">
+                    Debe compartir el documento con: [[ clientEmail ]]
+                </div>
+            </v-col>
+        </v-row>
+    </v-card-text>
+</v-card>
+
+<!-- Resultados JSON -->
+<v-card v-if="reportType === 'json' && reportResults" class="mt-4">
+    <v-card-title>
+        Resultados del Reporte
+        <v-text-field
+            v-model="searchReport"
+            append-icon="mdi-magnify"
+            label="Buscar por nombre o número de documento"
+            single-line
+            hide-details
+            class="mx-4"
+            density="compact"
+        ></v-text-field>
+        <v-spacer></v-spacer>
+        <v-btn
+            color="primary"
+            variant="text"
+            class="mr-2"
+            @click="copyToClipboard(JSON.stringify(reportResults, null, 2))"
+        >
+            <v-icon>mdi-content-copy</v-icon>
+            Copiar JSON
+        </v-btn>
+        <v-btn
+            color="success"
+            variant="text"
+            @click="downloadAsCSV"
+        >
+            <v-icon>mdi-file-download</v-icon>
+            Descargar CSV
+        </v-btn>
+    </v-card-title>
+    <v-card-text>
+        <v-data-table
+            :headers="[
+                { title: 'Nombre Completo', key: 'full_name', align: 'start' },
+                { title: 'Documento', key: 'document', align: 'start' },
+                { 
+                    title: 'Desayunos', 
+                    key: 'total_breakfast', 
+                    align: 'center',
+                    width: '100px'
+                },
+                { 
+                    title: 'Almuerzos', 
+                    key: 'total_lunch', 
+                    align: 'center',
+                    width: '100px'
+                },
+                { 
+                    title: 'Cenas', 
+                    key: 'total_dinner', 
+                    align: 'center',
+                    width: '100px'
+                },
+                { title: 'Empresa', key: 'company_name', align: 'start' }
+            ]"
+            :items="filteredReportResults"
+            :items-per-page="10"
+            class="elevation-1"
+        >
+            <!-- Columna de documento personalizada -->
+            <template v-slot:item.document="{ item }">
+                [[ item.document_type.toUpperCase() ]]: [[ item.document_number ]]
+            </template>
+
+            <!-- Columnas de totales personalizadas -->
+            <template v-slot:item.total_breakfast="{ item }">
+                <div class="d-flex align-center justify-center">
+                    <v-icon color="amber" class="mr-2">mdi-food-apple</v-icon>
+                    [[ item.total_breakfast ]]
+                </div>
+            </template>
+
+            <template v-slot:item.total_lunch="{ item }">
+                <div class="d-flex align-center justify-center">
+                    <v-icon color="blue" class="mr-2">mdi-food</v-icon>
+                    [[ item.total_lunch ]]
+                </div>
+            </template>
+
+            <template v-slot:item.total_dinner="{ item }">
+                <div class="d-flex align-center justify-center">
+                    <v-icon color="purple" class="mr-2">mdi-pasta</v-icon>
+                    [[ item.total_dinner ]]
+                </div>
+            </template>
+
+            <!-- Columna de empresa personalizada -->
+            <template v-slot:item.company_name="{ item }">
+                <v-chip size="small" color="primary">[[ item.company_name ]]</v-chip>
+            </template>
+        </v-data-table>
+    </v-card-text>
+</v-card>

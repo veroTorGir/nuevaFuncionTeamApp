@@ -1,0 +1,205 @@
+{% load static %}
+<v-expansion-panels class="mb-6">
+    <v-expansion-panel>
+        <v-expansion-panel-title>
+            <v-row no-gutters>
+                <v-col cols="4">
+                    Filtros y Búsqueda
+                </v-col>
+                <v-col cols="8" class="text-grey">
+                    <v-row no-gutters>
+                        <v-col cols="auto" class="me-2">
+                            <v-chip size="small">
+                                [[ areas.find(a => a.id === selectedArea)?.name || 'Todas las áreas' ]]
+                            </v-chip>
+                        </v-col>
+                        <v-col cols="auto" class="me-2">
+                            <v-chip size="small">
+                                [[ scheduleRooms.find(r => r.id === selectedScheduleRoom)?.name || 'Todas las salas' ]]
+                            </v-chip>
+                        </v-col>
+                        <v-col cols="auto">
+                            <v-chip size="small" v-if="teamTextField">
+                                Búsqueda: [[ teamTextField ]]
+                            </v-chip>
+                        </v-col>
+                    </v-row>
+                </v-col>
+            </v-row>
+        </v-expansion-panel-title>
+        <v-expansion-panel-content>
+            <v-card flat>
+                <v-card-text>
+                    <v-row>
+                        <v-col cols="12" md="4">
+                            <v-text-field
+                                v-model="teamTextField"
+                                label="Buscar por Nombre o Apellido"
+                                variant="outlined"
+                                hide-details
+                                clearable
+                                append-inner-icon="mdi-magnify"
+                                @click:append-inner="teamSearch = teamTextField"
+                                @keydown.enter="teamSearch = teamTextField"
+                                @click:clear="teamTextField = ''; teamSearch = ''"
+                            ></v-text-field>
+                        </v-col>
+                        <v-col cols="12" md="4">
+                            <v-select
+                                v-model="selectedArea"
+                                :items="areas"
+                                item-title="name"
+                                item-value="id"
+                                label="Filtrar por Área"
+                                variant="outlined"
+                                hide-details
+                            ></v-select>
+                        </v-col>
+                        <v-col cols="12" md="4">
+                            <v-select
+                                v-model="selectedScheduleRoom"
+                                :items="scheduleRooms"
+                                item-title="name"
+                                item-value="id"
+                                label="Filtrar por Sala"
+                                variant="outlined"
+                                hide-details
+                            ></v-select>
+                        </v-col>
+                    </v-row>
+                </v-card-text>
+            </v-card>
+        </v-expansion-panel-content>
+    </v-expansion-panel>
+</v-expansion-panels>
+
+<!-- Portfolio Gallery Grid -->
+<v-row>
+    <v-col cols="12" md="3" sm="4" v-for="colaborator in cpFilteredColaborators" :key="colaborator.id">
+        <v-card>
+            <v-img @click="selectColaborator(colaborator)" :src="colaborator.profile_picture"
+                lazy-src="{% static 'dashboard/img/default.jpg' %}" style="width:100%"></v-img>
+            <!-- <v-progress-linear :value="colaborator.percentage"></v-progress-linear> -->
+
+            <!--Si tiene horario-->
+            <v-card-text>
+                <v-chip-group column>
+                    <v-chip class="ma-2" outlined>
+                        <v-avatar left>
+                            <v-img :src="colaborator.today.room.picture"></v-img>
+                        </v-avatar>
+                        [[ colaborator.user.first_name ]] [[ colaborator.user.last_name ]]
+                    </v-chip>
+                </v-chip-group>
+
+                                <!-- Información de billetera -->
+                <div class="mt-3">
+                    <v-divider class="mb-3"></v-divider>
+                    <template v-if="!shouldShowWalletDialog(colaborator.public_key)">
+                        <div class="d-flex align-center justify-space-between mb-2">
+                            <v-icon color="success" class="mr-2">mdi-wallet</v-icon>
+                            <div class="text-truncate grey--text text--darken-1">
+                                [[ colaborator.public_key ]]
+                            </div>
+                            <v-tooltip bottom>
+                                <template v-slot:activator="{ on, attrs }">
+                                    <v-icon 
+                                        small 
+                                        class="ml-2"
+                                        v-bind="attrs"
+                                        v-on="on"
+                                        @click="copyToClipboard(colaborator.public_key)"
+                                    >
+                                        mdi-content-copy
+                                    </v-icon>
+                                </template>
+                                <span>Copiar dirección</span>
+                            </v-tooltip>
+                        </div>
+                        <div class="d-flex align-center justify-space-between mt-2">
+                            <span>Saldo disponible:</span>
+                            <v-chip color="success" small>[[ currency(colaborator.balance) ]]</v-chip>
+                        </div>
+                    </template>
+                    <template v-else>
+                        <v-btn 
+                            block
+                            color="black"
+                            @click="openWalletDialog(colaborator)"
+                        >
+                            <v-icon left>mdi-wallet-plus</v-icon>
+                            Asignar Billetera
+                        </v-btn>
+                    </template>
+                </div>
+
+                <!-- Diálogo para asignar billetera -->
+                <v-dialog
+                    v-model="walletDialog.show"
+                    max-width="500px"
+                    persistent
+                >
+                    <v-card>
+                        <v-card-title class="text-h5">
+                            Asignar Billetera
+                        </v-card-title>
+
+                        <v-card-text>
+                            <p class="mb-3">Ingrese la dirección de la billetera para [[ walletDialog.colaborator?.user?.first_name ]] [[ walletDialog.colaborator?.user?.last_name ]]</p>
+                            <v-text-field
+                                v-model="walletDialog.publicKey"
+                                label="Dirección de billetera"
+                                placeholder="Ej: 0x123..."
+                                :error-messages="walletDialog.error"
+                                :loading="isAssigningWallet"
+                                @keypress.enter="confirmAssignWallet"
+                            ></v-text-field>
+                        </v-card-text>
+
+                        <v-card-actions>
+                            <v-spacer></v-spacer>
+                            <v-btn
+                                color="grey darken-1"
+                                text
+                                @click="closeWalletDialog"
+                                :disabled="isAssigningWallet"
+                            >
+                                Cancelar
+                            </v-btn>
+                            <v-btn
+                                color="primary"
+                                @click="confirmAssignWallet"
+                                :loading="isAssigningWallet"
+                                :disabled="!walletDialog.publicKey"
+                            >
+                                Asignar
+                            </v-btn>
+                        </v-card-actions>
+                    </v-card>
+                </v-dialog>
+            </v-card-text>
+
+            
+        </v-card>
+    </v-col>
+</v-row>
+
+<!-- Paginación -->
+<v-row justify="center" class="mt-4">
+    <v-col cols="12" class="d-flex justify-center">
+        <v-pagination
+            v-model="restaurantPage"
+            :length="Math.ceil(restaurantTableTotalItems / restaurantTablePerPage)"
+            :total-visible="7"
+            @update:model-value="page => requestColaboratorList({ page, itemsPerPage: restaurantTablePerPage })"
+        ></v-pagination>
+    </v-col>
+    <v-col cols="12" sm="2" class="d-flex align-center justify-center">
+        <v-select
+            v-model="restaurantTablePerPage"
+            :items="[5, 10, 15, 20]"
+            label="Items por página"
+            @update:model-value="perPage => requestColaboratorList({ page: 1, itemsPerPage: perPage })"
+        ></v-select>
+    </v-col>
+</v-row>

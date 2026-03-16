@@ -1,0 +1,125 @@
+
+networks:
+  backend_network:
+  redis_network:
+
+services:
+  backend:
+    image: teamapp:${IMAGE_TAG}
+    restart: always
+    env_file: .env
+    working_dir: /home/app/backend
+    command: gunicorn teamapp.wsgi:application --name teamapp_gunicorn --workers 5 --bind 0.0.0.0:8000 --forwarded-allow-ips '*' --log-level=debug --log-file=-
+    volumes:
+      - .:/home/app/backend
+      - ../static_main:/home/app/static_main
+      - ../media:/home/app/media
+      - ../logs:/home/app/logs
+    networks:
+      - backend_network
+      - redis_network
+    links:
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import socket; s=socket.socket(); s.settimeout(2); s.connect(('localhost',8000)); s.close()\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+  websockets:
+    image: teamapp:${IMAGE_TAG}
+    restart: on-failure
+    env_file: .env
+    working_dir: /home/app/backend
+    command: daphne teamapp.asgi:application --port 8001 -b 0.0.0.0
+    volumes:
+      - .:/home/app/backend
+      - ../media:/home/app/media
+      - ../logs:/home/app/logs
+    networks:
+      - backend_network
+      - redis_network
+    links:
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import socket; s=socket.socket(); s.settimeout(2); s.connect(('localhost',8001)); s.close()\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+
+  redis:
+    image: redis:latest
+    restart: always
+    command: redis-server
+    volumes:
+      - ../redis_volume:/data
+    networks:
+      - redis_network
+
+
+  celery:
+    image: teamapp:${IMAGE_TAG}
+    restart: always
+    env_file: .env
+    working_dir: /home/app/backend
+    command: celery -A teamapp worker -l info
+    volumes:
+      - .:/home/app/backend
+      - ../media:/home/app/media
+      - ../logs:/home/app/logs
+    networks:
+      - backend_network
+      - redis_network
+    links:
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  celerybeat:
+    image: teamapp:${IMAGE_TAG}
+    restart: always
+    env_file: .env
+    working_dir: /home/app/backend
+    command: celery -A teamapp beat -l INFO --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    volumes:
+      - .:/home/app/backend
+      - ../media:/home/app/media
+      - ../logs:/home/app/logs
+    networks:
+      - backend_network
+      - redis_network
+    links:
+      - redis
+
+  nginx:
+    image: nginx:latest
+    restart: on-failure
+    ports:
+      - "83:80"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./nginx/logs:/var/log/nginx
+      - .:/home/app/backend
+      - ../static_main:/home/app/static_main
+      - ../media:/home/app/media
+    networks:
+      - backend_network
+      - redis_network
+    depends_on:
+      backend:
+        condition: service_healthy
+      websockets:
+        condition: service_healthy
+      celery:
+        condition: service_started
+      celerybeat:
+        condition: service_started
+      redis:
+        condition: service_started

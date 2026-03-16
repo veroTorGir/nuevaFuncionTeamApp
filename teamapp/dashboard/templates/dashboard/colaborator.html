@@ -1,0 +1,66 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block body %}
+  <v-app id="index">
+    <v-navigation-drawer v-model="drawer" app>
+      <v-list-item title="My Application" subtitle="Vuetify">
+        Saldo: $[[ colaboratorBalance | currency ]]
+      </v-list-item>
+      <v-divider></v-divider>
+      <v-list dense>
+        <v-list-item-group v-model="selectedSideItem" color="black">
+          <v-list-item v-for="sidebarItem in sidebarItems" :key="sidebarItem.id" :disabled="!sidebarItem.enabled">
+            <v-list-item-action>
+              <v-icon>[[ sidebarItem.icon ]]</v-icon>
+            </v-list-item-action>
+            <v-list-item-content>
+              <v-list-item-title>[[ sidebarItem.name ]]</v-list-item-title>
+            </v-list-item-content>
+          </v-list-item>
+        </v-list-item-group>
+      </v-list>
+    </v-navigation-drawer>
+
+    <v-app-bar app color="black" dark>
+      <v-app-bar-nav-icon @click.stop="drawer = !drawer"></v-app-bar-nav-icon>
+      <v-toolbar-title class="mx-auto">[[ sidebarItems[selectedSideItem].name ]]</v-toolbar-title>
+      <v-spacer></v-spacer>
+      <div v-if="headerSocketOpen" class="mx-auto">
+        [[headerDate]]
+      </div>
+      <div v-else class="text-lg font-semibold text-slate-500 mx-auto">
+        Recargar...
+      </div>
+      <v-spacer></v-spacer>
+      <v-btn class="user-info" @click="logout" color="white" dark>
+        <span style="color: black;">Logout</span>
+      </v-btn>
+    </v-app-bar>
+
+    <v-main>
+      <v-container v-show="sidebarItems[selectedSideItem].name == 'Home'">
+        {% include 'dashboard/pages/home.html' %}
+      </v-container>
+
+      <v-container v-show="sidebarItems[selectedSideItem].name == 'Equipo'">
+        {% include 'dashboard/pages/team.html' %}
+      </v-container>
+
+      <v-container v-show="sidebarItems[selectedSideItem].name == 'Tiendita'">
+        {% include 'dashboard/pages/store.html' %}
+      </v-container>
+
+      <v-container v-show="sidebarItems[selectedSideItem].name == 'Restaurante'">
+        {% include 'dashboard/pages/restaurant.html' %}
+      </v-container>
+    </v-main>
+
+  </v-app>
+{% endblock %}
+
+{% block js %}
+<script src="{% static 'dashboard/js/middleware.js' %}"></script>
+<script src="{% static 'dashboard/js/mocks.js' %}"></script>
+<script src="{% static 'dashboard/js/colaborator.js' %}"></script>
+{% endblock %}

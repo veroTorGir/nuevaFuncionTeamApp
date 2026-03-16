@@ -1,0 +1,240 @@
+{% load static %}
+
+<v-row>
+    <v-col>
+        <v-card class="d-flex flex-column">
+            <v-card-title class="d-flex justify-left">
+              <v-avatar class="mx-5">
+              <img v-if="selectedColaborator" :src="selectedColaborator.profile_picture">
+              <img v-else src="{% static 'dashboard/img/default.jpg' %}">
+              </v-avatar>
+              <span class="text-h5">[[ cpMe.user.first_name ]] [[ cpMe.user.last_name ]]</span>
+            </v-card-title>
+
+            <!--Si tiene horario-->
+            <v-card-text class="d-flex flex-column">
+                <v-item-group>
+                  <v-container>
+                    <v-row>
+                      <v-col
+                        cols="12"
+                      >
+                        <v-item>
+                          <v-card 
+                              @click="selectColaborator(cpMe)"
+                              class="d-flex justify-center align-center flex-column"
+                              dark
+                          >
+                              <v-img
+                              src="{% static 'dashboard/img/store.png' %}"
+                              alt="Door"
+                              class="ma-4"
+                              ></v-img>
+                          </v-card>
+                        </v-item>
+                      </v-col>
+                    </v-row>
+                  </v-container>
+                </v-item-group>
+
+                <v-divider></v-divider>
+                <!-- <p class="d-flex justify-center text-subtitle-1">
+                    Sala de hoy
+                </p>
+                <v-chip-group column>
+                    <v-chip class="ma-2" outlined>
+                        <v-avatar left>
+                            <v-img :src="cpMe.today.room.picture"></v-img>
+                        </v-avatar>[[ cpMe.today.room.name ]]
+
+                    </v-chip>
+                </v-chip-group> -->
+                <v-container>
+                  <v-expansion-panels
+                      v-model="doorSelected"
+                      >
+                      <v-expansion-panel>
+                          <v-expansion-panel-header>
+                            <img
+                                src="{% static 'dashboard/img/key-chain.png' %}"
+                                alt="Door"
+                                style="width: 40px; height: 40px; object-fit: contain;"
+                            >
+                          </v-expansion-panel-header>
+                          <v-expansion-panel-content>
+                              <!--Listar lass puerta de la variables doorList-->
+                              <v-list>
+                                  <v-list-item
+                                      v-for="door in doorList"
+                                      :key="door.id"
+                                      @click="openDoor(door.id)"
+                                  >
+                                  <v-list-item-avatar>
+                                      <v-img :src="door.picture"></v-img>
+                                  </v-list-item-avatar>   
+                                  <v-list-item-content>
+                                      <v-list-item-title>[[ door.name ]]</v-list-item-title>
+                                      <v-list-item-subtitle>[[ door.company.name ]]</v-list-item-subtitle>
+                                  </v-list-item-content>
+                                  </v-list-item>
+                                  
+                              </v-list>
+                          </v-expansion-panel-content>
+                      </v-expansion-panel>
+                  </v-expansion-panels>
+                </v-container>
+
+                <v-divider></v-divider>
+
+                <p class="d-flex justify-center text-h6">
+                    Restaurante
+                </p>
+
+                <v-item-group>
+                    <v-container style="background-color: beige;">
+                      <v-row>
+                        <v-col
+                          cols="12"
+                          sm="4"
+                        >
+                          <v-item >
+                            <v-card 
+                                :color="cpMe.today.breakfast ? 'primary' : 'default'"
+                                @click="setBreakfast(cpMe, false)"
+                                class="d-flex justify-center align-center flex-column"
+                                dark
+                            >
+                                <img
+                                src="{% static 'dashboard/img/breakfast.png' %}"
+                                alt="Door"
+                                style="width: 30%; height: 30%; object-fit: contain;"
+                                ></img>
+                                <p >Desayuno</p>
+                            </v-card>
+                          </v-item>
+                        </v-col>
+
+                        <v-col
+                          cols="12"
+                          sm="4"
+                        >
+                          <v-item >
+                            <v-card 
+                                :color="cpMe.today.lunch ? 'primary' : 'default'"
+                                @click="setLunch(cpMe, false)"
+                                class="d-flex justify-center align-center flex-column"
+                                dark
+                            >
+                                <img
+                                src="{% static 'dashboard/img/lunch.png' %}"
+                                alt="Door"
+                                style="width: 30%; height: 30%; object-fit: contain;"
+                                ></img>
+                                <p >Almuerzo</p>
+                            </v-card>
+                          </v-item>
+                        </v-col>
+
+                        <v-col
+                          cols="12"
+                          sm="4"
+                        >
+                          <v-item >
+                            <v-card 
+                                :color="cpMe.today.dinner ? 'primary' : 'default'"
+                                @click="setDinner(cpMe, false)"
+                                class="d-flex justify-center align-center flex-column"
+                                dark
+                            >
+                                <img
+                                src="{% static 'dashboard/img/dinner.png' %}"
+                                alt="Door"
+                                style="width: 30%; height: 30%;"
+                                
+                                ></img>
+                                <p >Cena</p>
+                            </v-card>
+                          </v-item>
+                        </v-col>
+                      </v-row>
+                    </v-container>
+                </v-item-group>
+
+                <v-divider class="pa-4"></v-divider>
+
+                <v-item-group>
+                    <v-container style="background-color: bisque;">
+                      <v-row>
+                        <v-col
+                          cols="12"
+                          sm="4"
+                        >
+                          <v-item >
+                            <v-card 
+                                :color="cpMe.today.breakfast_vegan ? 'success' : 'default'"
+                                @click="setBreakfast(cpMe, true)"
+                                class="d-flex justify-center align-center flex-column"
+                                dark
+                            >
+                                <img
+                                src="{% static 'dashboard/img/breakfast.png' %}"
+                                alt="Door"
+                                style="width: 30%; height: 30%; object-fit: contain;"
+                                ></img>
+                                <p >Desayuno vegetariano</p>
+                            </v-card>
+                          </v-item>
+                        </v-col>
+
+                        <v-col
+                          cols="12"
+                          sm="4"
+                        >
+                          <v-item >
+                            <v-card 
+                                :color="cpMe.today.lunch_vegan ? 'success' : 'default'"
+                                @click="setLunch(cpMe, true)"
+                                class="d-flex justify-center align-center flex-column"
+                                dark
+                            >
+                                <img
+                                src="{% static 'dashboard/img/lunch.png' %}"
+                                alt="Door"
+                                style="width: 30%; height: 30%; object-fit: contain;"
+                                ></img>
+                                <p >Almuerzo vegetariano</p>
+                            </v-card>
+                          </v-item>
+                        </v-col>
+
+                        <v-col
+                          cols="12"
+                          sm="4"
+                        >
+                          <v-item >
+                            <v-card 
+                                :color="cpMe.today.dinner_vegan ? 'success' : 'default'"
+                                @click="setDinner(cpMe, true)"
+                                class="d-flex justify-center align-center flex-column"
+                                dark
+                            >
+                                <img
+                                src="{% static 'dashboard/img/dinner.png' %}"
+                                alt="Door"
+                                style="width: 30%; height: 30%; object-fit: contain;"
+                                ></img>
+                                <p >Cena vegetariana</p>
+                            </v-card>
+                          </v-item>
+                        </v-col>
+                      </v-row>
+                    </v-container>
+                </v-item-group>
+
+                <v-divider class="pa-4"></v-divider>
+
+            </v-card-text>
+            
+        </v-card>
+    </v-col>
+</v-row>

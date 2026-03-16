@@ -1,0 +1,85 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block body %}
+<v-app id="index">
+  <v-layout>
+    <v-app-bar color="black">
+      <v-app-bar-nav-icon
+        variant="filled"
+        @click.stop="drawer = !drawer"
+      ></v-app-bar-nav-icon>
+
+      <v-toolbar-title >[[ sidebarItems[selectedSideItem].title ]]</v-toolbar-title>
+      
+      <v-spacer></v-spacer>
+      
+      <div v-if="headerSocketOpen" >
+        [[headerDate]]
+      </div>
+      <div v-else class="text-lg font-semibold text-slate-500 mx-auto">
+        Recargar...
+      </div>
+      
+      <v-spacer></v-spacer>
+      
+      <v-btn
+        @click="logout"
+        color="white"
+        text="Logout"
+        dark
+      >
+        <v-icon>mdi-logout</v-icon>
+      </v-btn>
+    </v-app-bar>
+
+    <v-navigation-drawer
+      v-model="drawer"
+      :location="this.$vuetify.display.mobile ? 'bottom' : undefined"
+      temporary
+    >
+      <v-list>
+        <v-list-item
+          v-for="(sidebarItem, index) in sidebarItems"
+          :key="index"
+          :value="index"
+          @click="selectedSideItem = index"
+        >
+          <v-icon left>
+            [[ sidebarItem.icon ]]
+          </v-icon>
+
+          <span >
+            [[ sidebarItem.title ]]
+          </span>
+        </v-list-item>
+      </v-list>
+    </v-navigation-drawer>
+  
+    <v-main>
+
+      <v-container v-if="sidebarItems[selectedSideItem].title === 'Equipo'">
+          {% include 'dashboard/pages/team.html' %}
+        </v-container>
+
+      <v-container v-if="sidebarItems[selectedSideItem].title === 'Tiendita'">
+        {% include 'dashboard/pages/store.html' %}
+      </v-container>
+
+      <v-container v-if="sidebarItems[selectedSideItem].title === 'Restaurante'">
+        {% include 'dashboard/pages/restaurant.html' %}
+      </v-container>
+
+      <v-container v-if="sidebarItems[selectedSideItem].title === 'Reportes'">
+        {% include 'dashboard/pages/food_reports.html' %}
+      </v-container>
+    </v-main>
+  </v-layout>
+</v-app>
+{% endblock %}
+
+{% block js %}
+<script src="{% static 'dashboard/js/middleware.js' %}"></script>
+<script src="{% static 'dashboard/js/mocks.js' %}"></script>
+<script src="{% static 'dashboard/js/admin1.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block body %}
+<v-app id="login">
+  <v-main>
+    <v-container fluid fill-height>
+      <v-row align="center" justify="center" style="height: 100vh;">
+        <v-col cols="12" sm="8" md="4">
+          <v-card class="elevation-12">
+            <v-toolbar dark color="black">
+              <v-toolbar-title class="mx-auto text-center">TeamApp</v-toolbar-title>
+            </v-toolbar>
+            <v-card-text>
+              <v-form ref="form" @submit.prevent="login">
+                <v-text-field
+                  v-model="email"
+                  name="email"
+                  label="Correo"
+                  type="text"
+                  placeholder="Correo corporativo"
+                  required
+                ></v-text-field>
+                <v-text-field
+                  v-model="password"
+                  name="password"
+                  label="Contraseña"
+                  type="password"
+                  placeholder="Contraseña de 'la tiendita'/'las comidas'"
+                  required
+                ></v-text-field>
+                <div class="d-flex justify-end">
+                  <v-btn type="submit" color="black" value="log in">Entrar</v-btn>
+                </div>
+              </v-form>
+            </v-card-text>
+            <v-card-actions>
+              <!--Dialog general-->
+              {% include 'authentication/baseDialog.html' %}
+            </v-card-actions>
+          </v-card>
+        </v-col>
+      </v-row>
+    </v-container>
+  </v-main>
+</v-app>
+{% endblock %}
+
+{% block js %}
+<script src="{% static 'dashboard/js/middleware.js' %}"></script>
+<script src="{% static 'authentication/js/index1.js' %}"></script>
+{% endblock %}

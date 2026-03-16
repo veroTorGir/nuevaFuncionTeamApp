@@ -1,0 +1,111 @@
+{% include 'dashboard/pages/_accumulate_values.html' %}
+
+<v-card-title class="d-flex align-end pe-2">
+  <v-text-field
+    v-model="restaurantTableTextField"
+    label="Buscar por Nombre o Apellido"
+    variant="outlined"
+    hide-details
+    single-line
+    append-inner-icon="mdi-magnify"
+    @click:append-inner="restaurantTableSearch = restaurantTableTextField"
+    @keydown.enter="restaurantTableSearch = restaurantTableTextField"
+  ></v-text-field>
+</v-card-title>
+
+<v-data-table-server
+    :headers="restaurantTableHeaders"
+    :items-per-page="restaurantTablePerPage"
+    :items="cpFilteredColaborators"
+    :items-length="restaurantTableTotalItems"
+    :loading="restaurantTableLoading"
+    :search="restaurantTableSearch"
+    @update:options="requestColaboratorList"
+>
+
+
+  <template v-slot:item.user.first_name="{ item }">
+    <v-card >
+      <div class="d-flex flex-no-wrap justify-space-between">
+        <div>
+          <v-card-title class="text-h5 font-weight-medium">[[ item.user.first_name ]] [[ item.user.last_name ]]</v-card-title>
+          <v-card-subtitle>[[ item.user.email ]]</v-card-subtitle>
+
+          <card-actions v-if="item.phone">
+            <v-btn
+              class="ms-2"
+              :href="'https://api.whatsapp.com/send?phone=' + item.phone"
+              target="_blank"
+              :text="item.phone"
+              append-icon="mdi-whatsapp"
+              variant="tonal"
+            ></v-btn>
+          </card-actions>
+        </div>
+        <v-avatar class="ma-3" rounded="0" size="125">
+          <v-img :src="item.profile_picture" alt="Profile"></v-img>
+        </v-avatar>
+      </div>
+    </v-card>
+  </template>
+  <template v-slot:item.today.breakfast="{ item }">
+    <div class="d-flex align-center ga-1">
+      <v-chip :color="item.today.breakfast ? 'blue' : 'red'" @click="setBreakfast(item, false)" dark>
+          <v-icon>[[ item.today.breakfast ? 'mdi-check-circle' : 'mdi-alpha-x-circle' ]]</v-icon>
+      </v-chip>
+      <v-btn v-if="item.today.breakfast" icon size="x-small" :color="item.today.breakfast_confirmed ? 'orange' : 'grey'" @click="confirmFood(item, 'breakfast')" :disabled="item.today.breakfast_confirmed">
+          <v-icon size="small">[[ item.today.breakfast_confirmed ? 'mdi-check-decagram' : 'mdi-decagram-outline' ]]</v-icon>
+      </v-btn>
+    </div>
+  </template>
+  <template v-slot:item.today.breakfast_vegan="{ item }">
+    <div class="d-flex align-center ga-1">
+      <v-chip :color="item.today.breakfast_vegan ? 'green' : 'red'" @click="setBreakfast(item, true)" dark>
+          <v-icon>[[ item.today.breakfast_vegan ? 'mdi-check-circle' : 'mdi-alpha-x-circle' ]]</v-icon>
+      </v-chip>
+      <v-btn v-if="item.today.breakfast_vegan" icon size="x-small" :color="item.today.breakfast_vegan_confirmed ? 'orange' : 'grey'" @click="confirmFood(item, 'breakfast_vegan')" :disabled="item.today.breakfast_vegan_confirmed">
+          <v-icon size="small">[[ item.today.breakfast_vegan_confirmed ? 'mdi-check-decagram' : 'mdi-decagram-outline' ]]</v-icon>
+      </v-btn>
+    </div>
+  </template>
+  <template v-slot:item.today.lunch="{ item }">
+    <div class="d-flex align-center ga-1">
+      <v-chip :color="item.today.lunch ? 'blue' : 'red'" @click="setLunch(item, false)" dark>
+          <v-icon>[[ item.today.lunch ? 'mdi-check-circle' : 'mdi-alpha-x-circle' ]]</v-icon>
+      </v-chip>
+      <v-btn v-if="item.today.lunch" icon size="x-small" :color="item.today.lunch_confirmed ? 'orange' : 'grey'" @click="confirmFood(item, 'lunch')" :disabled="item.today.lunch_confirmed">
+          <v-icon size="small">[[ item.today.lunch_confirmed ? 'mdi-check-decagram' : 'mdi-decagram-outline' ]]</v-icon>
+      </v-btn>
+    </div>
+  </template>
+  <template v-slot:item.today.lunch_vegan="{ item }">
+    <div class="d-flex align-center ga-1">
+      <v-chip :color="item.today.lunch_vegan ? 'green' : 'red'" @click="setLunch(item, true)" dark>
+          <v-icon>[[ item.today.lunch_vegan ? 'mdi-check-circle' : 'mdi-alpha-x-circle' ]]</v-icon>
+      </v-chip>
+      <v-btn v-if="item.today.lunch_vegan" icon size="x-small" :color="item.today.lunch_vegan_confirmed ? 'orange' : 'grey'" @click="confirmFood(item, 'lunch_vegan')" :disabled="item.today.lunch_vegan_confirmed">
+          <v-icon size="small">[[ item.today.lunch_vegan_confirmed ? 'mdi-check-decagram' : 'mdi-decagram-outline' ]]</v-icon>
+      </v-btn>
+    </div>
+  </template>
+  <template v-slot:item.today.dinner="{ item }">
+    <div class="d-flex align-center ga-1">
+      <v-chip :color="item.today.dinner ? 'blue' : 'red'" @click="setDinner(item, false)" dark>
+          <v-icon>[[ item.today.dinner ? 'mdi-check-circle' : 'mdi-alpha-x-circle' ]]</v-icon>
+      </v-chip>
+      <v-btn v-if="item.today.dinner" icon size="x-small" :color="item.today.dinner_confirmed ? 'orange' : 'grey'" @click="confirmFood(item, 'dinner')" :disabled="item.today.dinner_confirmed">
+          <v-icon size="small">[[ item.today.dinner_confirmed ? 'mdi-check-decagram' : 'mdi-decagram-outline' ]]</v-icon>
+      </v-btn>
+    </div>
+  </template>
+  <template v-slot:item.today.dinner_vegan="{ item }">
+    <div class="d-flex align-center ga-1">
+      <v-chip :color="item.today.dinner_vegan ? 'green' : 'red'" @click="setDinner(item, true)" dark>
+          <v-icon>[[ item.today.dinner_vegan ? 'mdi-check-circle' : 'mdi-alpha-x-circle' ]]</v-icon>
+      </v-chip>
+      <v-btn v-if="item.today.dinner_vegan" icon size="x-small" :color="item.today.dinner_vegan_confirmed ? 'orange' : 'grey'" @click="confirmFood(item, 'dinner_vegan')" :disabled="item.today.dinner_vegan_confirmed">
+          <v-icon size="small">[[ item.today.dinner_vegan_confirmed ? 'mdi-check-decagram' : 'mdi-decagram-outline' ]]</v-icon>
+      </v-btn>
+    </div>
+  </template>
+</v-data-table>
